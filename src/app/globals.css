@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-black text-gray-200;
+  }
+}
+
+@layer utilities {
+  .text-gold {
+    color: #d4af37;
+  }
+  .bg-gold {
+    background-color: #d4af37;
+  }
+  .border-gold {
+    border-color: #d4af37;
+  }
+}
+
+/* 金色渐变文字 */
+.gold-gradient {
+  background: linear-gradient(135deg, #f5d76e 0%, #d4af37 50%, #a17e1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 卡片悬浮发光 */
+.card-glow:hover {
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+}

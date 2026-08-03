@@ -1,0 +1,55 @@
+name: 每日自动更新
+
+on:
+  # 每天 UTC 0:00 = 北京时间 8:00 自动跑
+  schedule:
+    - cron: '0 0 * * *'
+
+  # 允许手动触发（手机/电脑点按钮即可）
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 拉取代码
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # 2. 安装 Node.js 20
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # 3. 安装依赖
+      - name: 安装依赖
+        run: npm ci || npm install
+
+      # 4. 调用 AI 生成新岗位
+      - name: AI 生成新岗位
+        run: node scripts/generate-jobs.js
+        env:
+          OPENAI_API_KEY: *** secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: *** secrets.OPENAI_BASE_URL }}
+
+      # 5. 构建静态站点
+      - name: 构建静态站点
+        run: npm run build
+
+      # 6. FTP 上传到虚拟主机
+      - name: 上传到虚拟主机
+        run: node scripts/upload.js
+        env:
+          FTP_HOST: *** secrets.FTP_HOST }}
+          FTP_USER: *** secrets.FTP_USER }}
+          FTP_PASSWORD: *** secrets.FTP_PASSWORD }}
+
+      # 7. 备份数据
+      - name: 备份 jobs.json
+        run: |
+          mkdir -p backups
+          cp data/jobs.json "backups/jobs-$(date +%Y%m%d-%H%M%S).json"
+          echo "备份完成"
